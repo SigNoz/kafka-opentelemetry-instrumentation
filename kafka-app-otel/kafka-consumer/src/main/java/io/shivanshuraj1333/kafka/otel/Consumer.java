@@ -14,11 +14,15 @@ public class Consumer extends BaseConsumer {
             consumer.initialize();
             
             Thread consumerThread = new Thread(consumer, "Kafka-Consumer-Thread");
+            int port = Integer.parseInt(System.getenv().getOrDefault("HEALTH_PORT", "8080"));
             consumerThread.start();
+            HealthServer health = new HealthServer(port, consumer.bootstrapServers,
+                    () -> consumer.running.get() && consumerThread.isAlive());
             log.info("Kafka Consumer started successfully.");
 
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 log.info("Shutting down consumer...");
+                health.close();
                 consumer.shutdown();
                 try {
                     consumerThread.join();

@@ -195,3 +195,10 @@ If you have some suggestions or want to improve the experience of the repo feel 
 **Note:**
 1) This guide is a reference for a production-grade kafka monitoring and instrumentation, this repo is intended to familiarize you with the involved complexities.
 2) All the tools used are open source and are licensed under Apache and MIT license.
+
+### Producer and consumer health endpoints
+
+The Java applications built from `kafka-app-otel` serve health checks on port 8080. Set `HEALTH_PORT` for each process when running multiple clients on the same host. For a container, probe its port directly or publish it on the host.
+
+- `GET /healthz` returns HTTP 200 while the producer or consumer worker is running.
+- `GET /healthz?live=1` also requests cluster metadata from the configured Kafka bootstrap servers. It returns HTTP 503 when the worker is down or the broker check fails or times out.

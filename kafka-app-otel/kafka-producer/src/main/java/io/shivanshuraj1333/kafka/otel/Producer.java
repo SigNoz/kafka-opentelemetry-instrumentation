@@ -13,11 +13,15 @@ public class Producer extends BaseProducer {
             producer.initialize();
             
             Thread producerThread = new Thread(producer, "Kafka-Producer-Thread");
+            int port = Integer.parseInt(System.getenv().getOrDefault("HEALTH_PORT", "8080"));
             producerThread.start();
+            HealthServer health = new HealthServer(port, producer.bootstrapServers,
+                    () -> producer.running.get() && producerThread.isAlive());
             log.info("Kafka Producer started successfully.");
 
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 log.info("Shutting down producer...");
+                health.close();
                 producer.shutdown();
                 try {
                     producerThread.join();
