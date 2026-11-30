@@ -9,25 +9,28 @@ PRODUCER_AMD64=$(DOCKER_HUB_USERNAME)/kafka-producer-amd64:$(VERSION)
 PRODUCER_ARM64=$(DOCKER_HUB_USERNAME)/kafka-producer-arm64:$(VERSION)
 
 # Build targets
-.PHONY: all build-all push-all clean
+.PHONY: all package build-all push-all clean
 
 all: build-all push-all
+
+package:
+	mvn package
 
 # Build all images
 build-all: build-consumer-amd64 build-consumer-arm64 build-producer-amd64 build-producer-arm64
 
 # Consumer builds
-build-consumer-amd64:
+build-consumer-amd64: package
 	docker build --platform linux/amd64 -t $(CONSUMER_AMD64) -f kafka-consumer/Dockerfile kafka-consumer
 
-build-consumer-arm64:
+build-consumer-arm64: package
 	docker build --platform linux/arm64 -t $(CONSUMER_ARM64) -f kafka-consumer/Dockerfile kafka-consumer
 
 # Producer builds
-build-producer-amd64:
+build-producer-amd64: package
 	docker build --platform linux/amd64 -t $(PRODUCER_AMD64) -f kafka-producer/Dockerfile kafka-producer
 
-build-producer-arm64:
+build-producer-arm64: package
 	docker build --platform linux/arm64 -t $(PRODUCER_ARM64) -f kafka-producer/Dockerfile kafka-producer
 
 # Push all images
